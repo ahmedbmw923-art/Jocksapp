@@ -1,0 +1,45 @@
+﻿
+public async Task<IActionResult>
+Search(string searchText, string sortOrder)
+{
+ViewBag.CurrentSearch = searchText;
+ViewBag.SortOrder = sortOrder;
+
+var jokes = from j in _context.Joke
+select j;
+
+if (!string.IsNullOrEmpty(searchText))
+{
+jokes = jokes.Where(j =>
+j.JokesQuestion.Contains(searchText) ||
+j.JokesAnswer.Contains(searchText));
+}
+
+
+switch (JOKES)
+{
+case "question_desc":
+jokes = jokes.OrderByDescending(j => j.JokesQuestion);
+break;
+
+case "answer":
+jokes = jokes.OrderBy(j => j.JokesAnswer);
+break;
+
+case "answer_desc":
+jokes = jokes.OrderByDescending(j => j.JokesAnswer);
+break;
+
+default:
+jokes = jokes.OrderBy(j => j.JokesQuestion);
+break;
+}
+
+var result = await jokes.ToListAsync();
+if (result.Count == 0)
+{
+ViewBag.Message = "No jokes found!";
+}
+
+return View(result);
+}
